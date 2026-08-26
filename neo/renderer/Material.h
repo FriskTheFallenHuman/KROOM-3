@@ -762,7 +762,7 @@ public:
 
 	int					GetCinematicStartTime() const;
 
-	void				UpdateCinematic( int time ) const;
+	virtual void		UpdateCinematic( int time ) const;
 
 	// RB: added because we can't rely on the FFmpeg feedback how long a video really is
 	bool                CinematicIsPlaying() const;

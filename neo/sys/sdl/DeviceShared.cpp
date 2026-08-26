@@ -39,6 +39,14 @@ If you have questions concerning this license or the applicable additional terms
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_timer.h>
 
+#ifdef _WIN32
+	#include <dxgi.h>
+	#pragma comment(lib, "dxgi.lib")
+#elif __linux__
+	#include <fstream>
+	#include <string>
+#endif
+
 #include "DeviceSDL.h"
 
 namespace fs = std::filesystem;
@@ -63,6 +71,47 @@ uint64 Sys_Microseconds()
 	static uint64_t frequency = SDL_GetPerformanceFrequency();
 	uint64_t counter = SDL_GetPerformanceCounter();
 	return ( counter * 1000000 ) / frequency;
+}
+
+/*
+================
+Sys_GetVideoRam
+returns in megabytes
+================
+*/
+int Sys_GetVideoRam()
+{
+#ifdef WIN32
+	IDXGIFactory* factory = nullptr;
+	IDXGIAdapter* adapter = nullptr;
+	uint64_t vram = 0;
+
+	if( CreateDXGIFactory( __uuidof( IDXGIFactory ), ( void** )&factory ) == S_OK )
+	{
+		if( factory->EnumAdapters( 0, &adapter ) == S_OK )
+		{
+			DXGI_ADAPTER_DESC desc;
+			if( adapter->GetDesc( &desc ) == S_OK )
+			{
+				vram = desc.DedicatedVideoMemory; // Bytes
+			}
+			adapter->Release();
+		}
+		factory->Release();
+	}
+	return vram;
+#elif __linux__
+	std::ifstream file( "/sys/class/drm/card0/device/mem_info_vram_total" );
+	if( file.is_open() )
+	{
+		uint64_t vramBytes = 0;
+		file >> vramBytes;
+		return vramBytes;
+	}
+	return 0;
+#else
+	return 0;
+#endif
 }
 
 /*

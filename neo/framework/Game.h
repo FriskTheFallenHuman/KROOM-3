@@ -492,6 +492,8 @@ class idGameDialogs
 public:
 	virtual						~idGameDialogs() {}
 
+	virtual bool				IsAlternativeUI() = 0;
+
 	virtual void				Init() = 0;
 	virtual void				Shutdown() = 0;
 	virtual void				Restart() = 0;

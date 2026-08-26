@@ -123,6 +123,11 @@ public:
 
 // SWF DIALOG START HERE
 public:
+	virtual bool	IsAlternativeUI()
+	{
+		return false;
+	}
+
 	virtual void    Init();
 	virtual void    Shutdown();
 

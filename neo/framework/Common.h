@@ -298,10 +298,15 @@ public:
 	// This is the inverse of StringToKeyNum, used for config files
 	virtual const char* 		KeyNumToString( keyNum_t keyNum ) = 0;
 
+	virtual bool				IsKeyDown( int keyNum ) = 0;
 	virtual void				ClearStates() = 0;
 
 	virtual void				SetBinding( int keynum, const char* binding ) = 0;
 	virtual const char* 		GetBinding( int keyNum ) = 0;
+
+	virtual bool				UnbindBinding( const char* bind ) = 0;
+	virtual int					NumBinds( const char* binding ) = 0;
+	virtual bool				KeyIsBoundTo( int keyNum, const char* binding ) = 0;
 
 	virtual bool				ExecKeyBinding( int keyNum ) = 0;
 

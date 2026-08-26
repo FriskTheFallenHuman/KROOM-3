@@ -252,6 +252,11 @@ void idCommonLocal::UnloadMap()
 {
 	StopPlayingRenderDemo();
 
+	if( dialogs != NULL && dialogs->IsAlternativeUI() )
+	{
+		dialogs->Shutdown();
+	}
+
 	// end the current map in the game
 	if( game )
 	{
@@ -366,6 +371,13 @@ void idCommonLocal::ExecuteMapChange()
 	soundSystem->BeginLevelLoad( currentMapName );
 	declManager->BeginLevelLoad();
 	uiManager->BeginLevelLoad();
+
+	// Re-initialize the dialog system, uiManager was free during BeginLevelLoad()
+	if( dialogs != NULL && dialogs->IsAlternativeUI() )
+	{
+		dialogs->Init();
+	}
+
 	ms = Sys_Milliseconds() - sm;
 	common->Printf( "%6d msec to free assets\n", ms );
 

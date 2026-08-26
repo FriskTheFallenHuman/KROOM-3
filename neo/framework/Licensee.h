@@ -81,3 +81,5 @@ If you have questions concerning this license or the applicable additional terms
 #define EDITOR_DEFAULT_PROJECT			"doom.qe4"
 #define EDITOR_REGISTRY_KEY				"DOOMRadiant"
 #define EDITOR_WINDOWTEXT				"DOOMEdit"
+
+#define CONFIG_SPEC						"config.spec"

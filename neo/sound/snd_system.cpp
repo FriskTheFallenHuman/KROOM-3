@@ -44,7 +44,7 @@ idCVar s_playCinematicAudio( "s_playCinematicAudio", "1", CVAR_BOOL, "Play audio
 	idCVar s_maxSamples( "s_maxSamples", "5", CVAR_INTEGER, "max samples to load per shader" );
 #endif
 
-idCVar preLoad_Samples( "preLoad_Samples", "1", CVAR_SYSTEM | CVAR_BOOL, "preload samples during beginlevelload" );
+idCVar preLoad_Samples( "preLoad_Samples", "1", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_BOOL, "preload samples during beginlevelload" );
 
 extern idCVar s_device;
 extern idCVar com_pause;

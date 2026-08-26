@@ -204,11 +204,27 @@ public:
 	{
 		return "";
 	}
+	virtual bool			IsKeyDown( int keyNum )
+	{
+		return false;
+	}
 	virtual void			ClearStates() {}
 	virtual void			SetBinding( int keynum, const char* binding ) {}
 	virtual const char* 	GetBinding( int keyNum )
 	{
 		return "";
+	}
+	virtual bool			UnbindBinding( const char* bind )
+	{
+		return false;
+	}
+	virtual int				NumBinds( const char* binding )
+	{
+		return 0;
+	}
+	virtual bool			KeyIsBoundTo( int keyNum, const char* binding )
+	{
+		return false;
 	}
 	virtual bool			ExecKeyBinding( int keyNum )
 	{

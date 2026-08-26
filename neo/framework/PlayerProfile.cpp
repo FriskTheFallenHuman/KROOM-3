@@ -170,7 +170,9 @@ bool idPlayerProfile::Serialize( idSerializer& ser )
 		// Never sync these cvars with Steam because they require an engine or video restart
 		cvarDict.Delete( "r_vidFullscreen" );
 		cvarDict.Delete( "r_vidMode" );
-		cvarDict.Delete( "r_antiAliasing" );
+		cvarDict.Delete( "r_usePBR" );
+		cvarDict.Delete( "r_useHDR" );
+		cvarDict.Delete( "r_useHalfLambertLighting" );
 		cvarDict.Delete( "com_engineHz" );
 		cvarSystem->SetCVarsFromDict( cvarDict );
 		common->StartupVariable( NULL );

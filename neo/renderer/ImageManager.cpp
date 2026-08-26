@@ -38,7 +38,7 @@ If you have questions concerning this license or the applicable additional terms
 idImageManager	imageManager;
 idImageManager* globalImages = &imageManager;
 
-idCVar preLoad_Images( "preLoad_Images", "1", CVAR_SYSTEM | CVAR_BOOL, "preload images during beginlevelload" );
+idCVar preLoad_Images( "preLoad_Images", "1", CVAR_SYSTEM | CVAR_ARCHIVE | CVAR_BOOL, "preload images during beginlevelload" );
 
 /*
 ===============

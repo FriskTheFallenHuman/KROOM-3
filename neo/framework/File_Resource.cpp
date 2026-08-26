@@ -31,8 +31,8 @@ If you have questions concerning this license or the applicable additional terms
 #pragma hdrstop
 
 #ifndef ID_EXTERNAL_TOOLS
-#include "../sound/WaveFile.h"
-#include "../renderer/CmdlineProgressbar.h"
+	#include "../sound/WaveFile.h"
+	#include "../renderer/CmdlineProgressbar.h"
 #endif
 
 /*

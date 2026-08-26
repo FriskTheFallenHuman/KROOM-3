@@ -317,6 +317,8 @@ protected:
 };
 // RB end
 
+#include "ScreenRect.h"
+
 typedef struct renderView_s
 {
 	// player views will set this to a non-zero integer for model suppress / allow
@@ -337,6 +339,9 @@ typedef struct renderView_s
 	const idMaterial*		globalMaterial;							// used to override everything draw
 
 	int						rdflags;			// RB: RDF_NOSHADOWS, etc
+
+	bool                    useViewport;
+	idScreenRect            viewport;
 } renderView_t;
 
 
