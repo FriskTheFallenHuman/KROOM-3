@@ -1349,7 +1349,6 @@ void idGameLocal::PopulateEnvironmentProbes()
 		}
 		if( areaNum < 0 )
 		{
-			// area has no space that can hold a probe (e.g. solid/void area), not an error
 			DWarning( "PopulateEnvironmentProbes: location '%i' is not in a valid area\n", i );
 			continue;
 		}
