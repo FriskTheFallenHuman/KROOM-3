@@ -3905,7 +3905,9 @@ void idFileSystemLocal::AddGameDirectory( const char* path, const char* dir )
 				if( rc->Init( pakfile ) )
 				{
 					search.resourceFiles.Append( rc );
+#ifndef ID_EXTERNAL_TOOLS
 					common->Printf( S_COLOR_GRAY "  ...loading resource file" S_COLOR_WHITE " %s\n", pakfile.c_str() );
+#endif
 					//com_productionMode.SetInteger( 2 );
 
 					resourceFilesFound = true;
@@ -3941,7 +3943,9 @@ void idFileSystemLocal::AddGameDirectory( const char* path, const char* dir )
 				if( zip->Init( pakfile ) )
 				{
 					search.zipFiles.Append( zip );
+#ifndef ID_EXTERNAL_TOOLS
 					common->Printf( S_COLOR_GRAY "  ...loading pk4 file" S_COLOR_WHITE " %s" S_COLOR_GRAY " with checksum" S_COLOR_WHITE " 0x%x\n", pakfile.c_str(), zip->GetChecksum() );
+#endif
 					zipFilesFound = true;
 				}
 				else
@@ -4012,7 +4016,9 @@ idFileSystemLocal::Startup
 */
 void idFileSystemLocal::Startup()
 {
+#ifndef ID_EXTERNAL_TOOLS
 	common->Printf( "------ Initializing File System ------\n" );
+#endif
 
 	InitPrecache();
 
@@ -4058,11 +4064,13 @@ void idFileSystemLocal::Startup()
 
 	cmdSystem->AddCommand( "generateResourceCRCs", GenerateResourceCRCs_f, CMD_FL_SYSTEM, "Generates CRC checksums for all the resource files." );
 
+#ifndef ID_EXTERNAL_TOOLS
 	// print the current search paths
 	Path_f( idCmdArgs() );
 
 	common->Printf( "file system initialized.\n" );
 	common->Printf( "--------------------------------------\n" );
+#endif
 }
 
 /*
@@ -4102,6 +4110,7 @@ void idFileSystemLocal::Init()
 	// try to start up normally
 	Startup();
 
+#ifndef ID_EXTERNAL_TOOLS
 	// if we can't find default.cfg, assume that the paths are
 	// busted and error out now, rather than getting an unreadable
 	// graphics screen when the font fails to load
@@ -4110,6 +4119,7 @@ void idFileSystemLocal::Init()
 	{
 		common->FatalError( "Couldn't load default.cfg" );
 	}
+#endif
 }
 
 /*
@@ -4124,6 +4134,7 @@ void idFileSystemLocal::Restart()
 
 	Startup();
 
+#ifndef ID_EXTERNAL_TOOLS
 	// if we can't find default.cfg, assume that the paths are
 	// busted and error out now, rather than getting an unreadable
 	// graphics screen when the font fails to load
@@ -4131,6 +4142,7 @@ void idFileSystemLocal::Restart()
 	{
 		common->FatalError( "Couldn't load default.cfg" );
 	}
+#endif
 }
 
 /*

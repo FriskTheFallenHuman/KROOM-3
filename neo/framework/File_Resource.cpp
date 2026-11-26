@@ -30,8 +30,10 @@ If you have questions concerning this license or the applicable additional terms
 #include "precompiled.h"
 #pragma hdrstop
 
+#ifndef ID_EXTERNAL_TOOLS
 #include "../sound/WaveFile.h"
 #include "../renderer/CmdlineProgressbar.h"
+#endif
 
 /*
 ================================================================================================
@@ -321,6 +323,7 @@ idResourceContainer::ExtractResourceFile
 */
 void idResourceContainer::ExtractResourceFile( const char* _fileName, const char* _outPath, bool _copyWavs, bool _all )
 {
+#ifndef ID_EXTERNAL_TOOLS
 	idFile* inFile = fileSystem->OpenFileRead( _fileName );
 
 	if( inFile == NULL )
@@ -485,6 +488,7 @@ void idResourceContainer::ExtractResourceFile( const char* _fileName, const char
 	}
 	delete inFile;
 	Mem_Free( buf );
+#endif
 }
 
 
