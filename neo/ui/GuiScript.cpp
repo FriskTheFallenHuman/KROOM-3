@@ -514,7 +514,13 @@ bool idGuiScript::Parse( idTokenParser* src )
 	//  verify min/max params
 	if( handler && ( parms.Num() < commandList[i].mMinParms || parms.Num() > commandList[i].mMaxParms ) )
 	{
-		src->Error( "incorrect number of parameters for script %s", commandList[i].name );
+		idStr parmText;
+		for( int p = 0; p < parms.Num(); p++ )
+		{
+			parmText += va( " \"%s\"", parms[p].var->c_str() );
+		}
+		src->Error( "incorrect number of parameters for script %s: got %d, expected %d to %d:%s", commandList[i].name,
+					parms.Num(), commandList[i].mMinParms, commandList[i].mMaxParms, parmText.c_str() );
 	}
 	//
 
@@ -589,7 +595,13 @@ bool idGuiScript::Parse( idParser* src )
 	//  verify min/max params
 	if( handler && ( parms.Num() < commandList[i].mMinParms || parms.Num() > commandList[i].mMaxParms ) )
 	{
-		src->Error( "incorrect number of parameters for script %s", commandList[i].name );
+		idStr parmText;
+		for( int p = 0; p < parms.Num(); p++ )
+		{
+			parmText += va( " \"%s\"", parms[p].var->c_str() );
+		}
+		src->Error( "incorrect number of parameters for script %s: got %d, expected %d to %d:%s", commandList[i].name,
+					parms.Num(), commandList[i].mMinParms, commandList[i].mMaxParms, parmText.c_str() );
 	}
 	//
 
