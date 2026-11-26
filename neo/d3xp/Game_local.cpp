@@ -1319,9 +1319,38 @@ void idGameLocal::PopulateEnvironmentProbes()
 		point.SnapInt();
 
 		int areaNum = gameRenderWorld->PointInArea( point );
+		if( areaNum != i )
+		{
+			// the center of the bounds of a concave area can lie in solid space or in another area,
+			// look for a point that really is inside this area
+			const int steps = 5;
+			const idVec3 size = areaBounds[1] - areaBounds[0];
+			bool found = false;
+			for( int z = 0; z < steps && !found; z++ )
+			{
+				for( int y = 0; y < steps && !found; y++ )
+				{
+					for( int x = 0; x < steps && !found; x++ )
+					{
+						idVec3 candidate = areaBounds[0];
+						candidate.x += size.x * ( ( x + 0.5f ) / steps );
+						candidate.y += size.y * ( ( y + 0.5f ) / steps );
+						candidate.z += size.z * ( ( z + 0.5f ) / steps );
+						candidate.SnapInt();
+						if( gameRenderWorld->PointInArea( candidate ) == i )
+						{
+							point = candidate;
+							areaNum = i;
+							found = true;
+						}
+					}
+				}
+			}
+		}
 		if( areaNum < 0 )
 		{
-			Warning( "PopulateEnvironmentProbes: location '%i' is not in a valid area\n", i );
+			// area has no space that can hold a probe (e.g. solid/void area), not an error
+			DWarning( "PopulateEnvironmentProbes: location '%i' is not in a valid area\n", i );
 			continue;
 		}
 
