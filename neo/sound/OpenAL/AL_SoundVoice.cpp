@@ -182,6 +182,21 @@ void idSoundVoice_OpenAL::DestroyInternal()
 	if( alIsSource( openalSource )  == AL_TRUE )
 	{
 		alSourceStop( openalSource );
+
+		// Detach any buffers from the source before deleting it.
+		ALint sourceType = AL_UNDETERMINED;
+		alGetSourcei( openalSource, AL_SOURCE_TYPE, &sourceType );
+		if( sourceType == AL_STREAMING )
+		{
+			ALint queued = 0;
+			alGetSourcei( openalSource, AL_BUFFERS_QUEUED, &queued );
+			while( queued-- > 0 )
+			{
+				ALuint unqueued = 0;
+				alSourceUnqueueBuffers( openalSource, 1, &unqueued );
+			}
+		}
+
 		alSourcei( openalSource, AL_BUFFER, 0 );
 
 		alDeleteSources( 1, &openalSource );
