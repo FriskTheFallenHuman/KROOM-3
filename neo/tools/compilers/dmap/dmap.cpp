@@ -412,6 +412,11 @@ bool DmapPreInit( const idCmdArgs& args, bool threaded )
 		idLib::Error( "usage: dmap [options] mapfile" );
 	}
 
+	if( i + 1 < args.Argc() )
+	{
+		idLib::Warning( "dmap: options must come before the map name, ignoring '%s'", args.Argv( i + 1 ) );
+	}
+
 	passedName = args.Argv( i );		// may have an extension
 	passedName.BackSlashesToSlashes();
 	if( passedName.Icmpn( "maps/", 4 ) != 0 )
@@ -524,14 +529,23 @@ void DmapInit( const idCmdArgs& args )
 	int end;
 	bool leaked = false;
 
-	if( ProcessModels() )
+	try
 	{
-		WriteOutputFile();
-		WriteOclFile();
+		if( ProcessModels() )
+		{
+			WriteOutputFile();
+			WriteOclFile();
+		}
+		else
+		{
+			leaked = true;
+		}
 	}
-	else
+	catch( idException& ex )
 	{
-		leaked = true;
+		idLib::Warning( "dmap aborted: %s", ex.GetError() );
+		DmapAborted();
+		return;
 	}
 
 	FreeDMapFile();
@@ -556,8 +570,15 @@ void DmapInit( const idCmdArgs& args )
 			start = Sys_Milliseconds();
 
 			// write always a fresh .cm file
-			collisionModelManager->LoadMap( dmapGlobals.dmapFile, true );
-			collisionModelManager->FreeMap();
+			try
+			{
+				collisionModelManager->LoadMap( dmapGlobals.dmapFile, true );
+				collisionModelManager->FreeMap();
+			}
+			catch( idException& ex )
+			{
+				idLib::Warning( "collision map failed: %s", ex.GetError() );
+			}
 
 			end = Sys_Milliseconds();
 			idLib::Printf( "-------------------------------------\n" );
@@ -566,8 +587,16 @@ void DmapInit( const idCmdArgs& args )
 
 		if( !dmapGlobals.noAAS && !dmapGlobals.region )
 		{
-			// create AAS files
-			RunAAS_f( args );
+			idCmdArgs aasArgs = args;
+			aasArgs.AppendArg( dmapGlobals.mapFileBase );
+			try
+			{
+				RunAAS_f( aasArgs );
+			}
+			catch( idException& ex )
+			{
+				idLib::Warning( "AAS build failed: %s", ex.GetError() );
+			}
 		}
 	}
 

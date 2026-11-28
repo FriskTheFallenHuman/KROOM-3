@@ -220,9 +220,17 @@ int idCompilerThread::Run()
 		// SetRefreshOnPrint is main-thread only; skip it here.
 		common->ClearWarnings( "compiler thread" );
 
-		job( jobArgs );
-
-		common->PrintWarnings();
+		try
+		{
+			job( jobArgs );
+			common->PrintWarnings();
+		}
+		catch( idException& ex )
+		{
+			idLib::Warning( "compiler job aborted: %s", ex.GetError() );
+			DmapAborted();
+			result = 1;
+		}
 	}
 
 	{
