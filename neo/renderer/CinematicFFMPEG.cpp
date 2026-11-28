@@ -589,6 +589,16 @@ cinData_t idCinematicFFMPEG::ImageForTimeFFMPEG( int thisTime )
 		startTime = thisTime;
 	}
 
+	if( hasFrame && framePos >= 0 && frameRate > 0.0f )
+	{
+		const int elapsed = thisTime - startTime;
+		const int playedMs = ( int )( ( framePos + 1 ) * 1000.0f / frameRate ) + 1;
+		if( elapsed < 0 || elapsed - playedMs > 1000 )
+		{
+			startTime = thisTime - playedMs;
+		}
+	}
+
 	long desiredFrame = ( ( thisTime - startTime ) * frameRate ) / 1000;
 	if( desiredFrame < 0 )
 	{

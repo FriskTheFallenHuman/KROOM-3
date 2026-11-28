@@ -342,6 +342,16 @@ cinData_t idCinematicBink::ImageForTimeBinkDec( int thisTime )
 		startTime = thisTime;
 	}
 
+	if( hasFrame && framePos >= 0 && frameRate > 0.0f )
+	{
+		const int elapsed = thisTime - startTime;
+		const int playedMs = ( int )( ( framePos + 1 ) * 1000.0f / frameRate ) + 1;
+		if( elapsed < 0 || elapsed - playedMs > 1000 )
+		{
+			startTime = thisTime - playedMs;
+		}
+	}
+
 	int desiredFrame = ( ( thisTime - startTime ) * frameRate ) / 1000.0f;
 	if( desiredFrame < 0 )
 	{
@@ -391,7 +401,20 @@ cinData_t idCinematicBink::ImageForTimeBinkDec( int thisTime )
 	// (if necessary) by calling Bink_GetNextFrame()
 	while( framePos < desiredFrame )
 	{
-		framePos = Bink_GetNextFrame( binkHandle, yuvBuffer );
+		const int nextFrame = ( int )Bink_GetNextFrame( binkHandle, yuvBuffer );
+		if( nextFrame <= framePos )
+		{
+			status = FMV_EOF;
+			hasFrame = false;
+			if( looping )
+			{
+				BinkDecReset();
+				startTime = thisTime;
+				status = FMV_PLAY;
+			}
+			return cinData;
+		}
+		framePos = nextFrame;
 	}
 
 	cinData.imageWidth = CIN_WIDTH;

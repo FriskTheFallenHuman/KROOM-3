@@ -307,6 +307,16 @@ cinData_t idCinematicRoQ::ImageForTime( int thisTime )
 		startTime = thisTime;
 	}
 
+	if( buf != NULL && numQuads > 0 && frameRate > 0.0f )
+	{
+		const int elapsed = thisTime - startTime;
+		const int playedMs = ( int )( numQuads * 1000.0f / frameRate ) + 1;
+		if( elapsed < 0 || elapsed - playedMs > 1000 )
+		{
+			startTime = thisTime - playedMs;
+		}
+	}
+
 	tfps = ( ( thisTime - startTime ) * frameRate ) / 1000;
 
 	if( tfps < 0 )
