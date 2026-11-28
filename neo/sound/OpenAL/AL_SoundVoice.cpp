@@ -101,6 +101,8 @@ void idSoundVoice_OpenAL::Create( const idSoundSample* leadinSample_, const idSo
 
 	if( alIsSource( openalSource ) == AL_TRUE && CompatibleFormat( ( idSoundSample_OpenAL* )leadinSample ) )
 	{
+		alSourceStop( openalSource );
+		alSourcei( openalSource, AL_BUFFER, 0 );
 		sampleRate = leadinSample->GetFormat().basic.samplesPerSec;
 	}
 	else
@@ -598,18 +600,15 @@ void idSoundVoice_OpenAL::Stop()
 		return;
 	}
 
-	if( !paused )
+	if( s_debugHardware.GetBool() && !paused )
 	{
-		if( s_debugHardware.GetBool() )
-		{
-			idLib::Printf( "%dms: %i stopping %s\n", Sys_Milliseconds(), openalSource, leadinSample ? leadinSample->GetName() : "<null>" );
-		}
-
-		alSourceStop( openalSource );
-		alSourcei( openalSource, AL_BUFFER, 0 );
-
-		paused = true;
+		idLib::Printf( "%dms: %i stopping %s\n", Sys_Milliseconds(), openalSource, leadinSample ? leadinSample->GetName() : "<null>" );
 	}
+
+	alSourceStop( openalSource );
+	alSourcei( openalSource, AL_BUFFER, 0 );
+
+	paused = true;
 }
 
 /*
