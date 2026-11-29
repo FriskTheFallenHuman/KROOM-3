@@ -225,7 +225,9 @@ idSWF::~idSWF
 idSWF::~idSWF()
 {
 	spriteInstanceAllocator.Free( mainspriteInstance );
+	mainspriteInstance = NULL;
 	delete mainsprite;
+	mainsprite = NULL;
 
 	for( int i = 0 ; i < dictionary.Num() ; i++ )
 	{

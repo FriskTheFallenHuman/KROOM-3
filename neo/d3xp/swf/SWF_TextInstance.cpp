@@ -54,6 +54,7 @@ idSWFTextInstance::idSWFTextInstance
 idSWFTextInstance::idSWFTextInstance()
 {
 	swf = NULL;
+	scriptObject.SetNoAutoDelete( true );
 }
 
 /*

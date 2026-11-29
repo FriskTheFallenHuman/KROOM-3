@@ -56,7 +56,9 @@ idSWFSpriteInstance::idSWFSpriteInstance() :
 	yOffset( 0.0f ),
 	moveToXScale( 1.0f ),
 	moveToYScale( 1.0f ),
-	moveToSpeed( 1.0f )
+	moveToSpeed( 1.0f ),
+	scriptObject( NULL ),
+	actionScript( NULL )
 {
 }
 
@@ -103,16 +105,31 @@ idSWFSpriteInstance::~idSWFSpriteInstance
 */
 idSWFSpriteInstance::~idSWFSpriteInstance()
 {
-	if( parent != NULL )
+	if( scriptObject != NULL )
+	{
+		scriptObject->Clear();
+	}
+	if( parent != NULL && parent->scriptObject != NULL )
 	{
 		parent->scriptObject->Set( name, idSWFScriptVar() );
 	}
-	FreeDisplayList();
+	if( sprite != NULL && sprite->swf != NULL )
+	{
+		FreeDisplayList();
+	}
 	displayList.Clear();
-	scriptObject->SetSprite( NULL );
-	scriptObject->Clear();
-	scriptObject->Release();
-	actionScript->Release();
+	if( scriptObject != NULL )
+	{
+		scriptObject->SetSprite( NULL );
+		scriptObject->Clear();
+		scriptObject->Release();
+		scriptObject = NULL;
+	}
+	if( actionScript != NULL )
+	{
+		actionScript->Release();
+		actionScript = NULL;
+	}
 }
 
 /*
