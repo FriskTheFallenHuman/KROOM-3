@@ -1088,7 +1088,6 @@ extern idCVar r_ignoreGLErrors;
 
 extern idCVar r_screenFraction;				// for testing fill rate, the resolution of the entire screen can be changed
 extern idCVar r_showUnsmoothedTangents;		// highlight geometry rendered with unsmoothed tangents
-extern idCVar r_showSilhouette;				// highlight edges that are casting shadow planes
 extern idCVar r_showVertexColor;			// draws all triangles with the solid vertex color
 extern idCVar r_showUpdates;				// report entity and light updates and ref counts
 extern idCVar r_showDemo;					// report reads and writes to the demo file
@@ -1107,7 +1106,6 @@ extern idCVar r_showDominantTri;			// draw lines from vertexes to center of domi
 extern idCVar r_showTextureVectors;			// draw each triangles texture (tangent) vectors
 extern idCVar r_showLights;					// 1 = print light info, 2 = also draw volumes
 extern idCVar r_showLightCount;				// colors surfaces based on light count
-extern idCVar r_showShadows;				// visualize the stencil shadow volumes
 extern idCVar r_showLightScissors;			// show light scissor rectangles
 extern idCVar r_showMemory;					// print frame memory utilization
 extern idCVar r_showCull;					// report sphere and box culling stats
