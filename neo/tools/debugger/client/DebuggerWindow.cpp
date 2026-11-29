@@ -1410,8 +1410,14 @@ rvDebuggerWindow::OnCallstackItemActivated
 */
 void rvDebuggerWindow::OnCallstackItemActivated( wxListEvent& event )
 {
+	// registered on wxID_ANY: let the other lists' handlers see events that aren't ours
+	if( event.GetEventObject() != mWndCallstack )
+	{
+		event.Skip();
+		return;
+	}
 	int sel = event.GetIndex();
-	if( sel != -1 )
+	if( sel >= 0 && sel < mClient->GetCallstack().Num() )
 	{
 		mCurrentStackDepth = sel;
 		UpdateCallstack();
@@ -1428,6 +1434,11 @@ rvDebuggerWindow::OnScriptsItemActivated
 */
 void rvDebuggerWindow::OnScriptsItemActivated( wxListEvent& event )
 {
+	if( event.GetEventObject() != mWndScriptList )
+	{
+		event.Skip();
+		return;
+	}
 	int sel = event.GetIndex();
 	if( sel != -1 )
 	{
@@ -1444,6 +1455,11 @@ rvDebuggerWindow::OnBreakpointsItemActivated
 */
 void rvDebuggerWindow::OnBreakpointsItemActivated( wxListEvent& event )
 {
+	if( event.GetEventObject() != mWndBreakList )
+	{
+		event.Skip();
+		return;
+	}
 	int sel = event.GetIndex();
 	if( sel != -1 )
 	{
@@ -1462,6 +1478,11 @@ rvDebuggerWindow::OnBreakpointsKeyDown
 */
 void rvDebuggerWindow::OnBreakpointsKeyDown( wxListEvent& event )
 {
+	if( event.GetEventObject() != mWndBreakList )
+	{
+		event.Skip();
+		return;
+	}
 	if( event.GetKeyCode() == WXK_DELETE )
 	{
 		int sel = event.GetIndex();
@@ -1484,6 +1505,11 @@ rvDebuggerWindow::OnWatchBeginLabelEdit
 */
 void rvDebuggerWindow::OnWatchBeginLabelEdit( wxListEvent& event )
 {
+	if( event.GetEventObject() != mWndWatch )
+	{
+		event.Skip();
+		return;
+	}
 	if( event.GetColumn() != 0 )
 	{
 		event.Veto();
@@ -1497,6 +1523,11 @@ rvDebuggerWindow::OnWatchEndLabelEdit
 */
 void rvDebuggerWindow::OnWatchEndLabelEdit( wxListEvent& event )
 {
+	if( event.GetEventObject() != mWndWatch )
+	{
+		event.Skip();
+		return;
+	}
 	if( event.IsEditCancelled() )
 	{
 		event.Veto();
@@ -1533,6 +1564,11 @@ rvDebuggerWindow::OnWatchKeyDown
 */
 void rvDebuggerWindow::OnWatchKeyDown( wxListEvent& event )
 {
+	if( event.GetEventObject() != mWndWatch )
+	{
+		event.Skip();
+		return;
+	}
 	if( event.GetKeyCode() == WXK_DELETE )
 	{
 		int sel = event.GetIndex();
