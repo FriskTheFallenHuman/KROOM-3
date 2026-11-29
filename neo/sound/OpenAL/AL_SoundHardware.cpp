@@ -480,14 +480,18 @@ idSoundVoice* idSoundHardware_OpenAL::AllocateVoice( const idSoundSample* leadin
 	idSoundVoice_OpenAL* voice = NULL;
 	for( int i = 0; i < freeVoices.Num(); i++ )
 	{
-		voice = ( idSoundVoice_OpenAL* )freeVoices[i];
-		if( voice->IsPlaying() )
+		idSoundVoice_OpenAL* candidate = ( idSoundVoice_OpenAL* )freeVoices[i];
+		if( candidate->IsPlaying() )
 		{
 			continue;
 		}
-
-		if( voice->CompatibleFormat( ( idSoundSample_OpenAL* )leadinSample ) )
+		if( voice == NULL )
 		{
+			voice = candidate;
+		}
+		if( candidate->CompatibleFormat( ( idSoundSample_OpenAL* )leadinSample ) )
+		{
+			voice = candidate;
 			break;
 		}
 	}

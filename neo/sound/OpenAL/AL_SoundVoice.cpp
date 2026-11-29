@@ -88,9 +88,8 @@ void idSoundVoice_OpenAL::Create( const idSoundSample* leadinSample_, const idSo
 {
 	if( IsPlaying() )
 	{
-		// This should never hit
+		// This should never hit, but returning here left the previous samples on the voice
 		Stop();
-		return;
 	}
 
 	triggered = true;

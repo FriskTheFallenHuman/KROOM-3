@@ -55,6 +55,28 @@ static const int numSupportedExternalFormats = sizeof( supportedExternalFormats 
 
 /*
 ========================
+SampleFileIsFromMod
+========================
+*/
+static bool SampleFileIsFromMod( const char* fileName )
+{
+	const char* game = cvarSystem->GetCVarString( "fs_game" );
+	if( game == NULL || game[0] == '\0' )
+	{
+		return false;
+	}
+	idFileLocal f( fileSystem->OpenFileRead( fileName ) );
+	if( f == NULL )
+	{
+		return false;
+	}
+	idStr path = f->GetFullPath();
+	path.BackSlashesToSlashes();
+	return path.Find( va( "/%s/", game ), false ) >= 0;
+}
+
+/*
+========================
 AllocBuffer
 ========================
 */
@@ -242,10 +264,27 @@ void idSoundSample_OpenAL::LoadResource()
 
 		sampleName.Append( ".dummy" ); // GK: Just in case we get any odd file name, append a dummy file extension
 
+		// a mod that uses loose .wav / .msadpcm for this sample overrides a base game ogg / mp3 / flac
+		bool modPcmOverride = false;
+		{
+			idStrStatic< MAX_OSPATH > pcmName = sampleName;
+			pcmName.SetFileExtension( "wav" );
+			modPcmOverride = SampleFileIsFromMod( pcmName );
+			if( !modPcmOverride )
+			{
+				pcmName.SetFileExtension( "msadpcm" );
+				modPcmOverride = SampleFileIsFromMod( pcmName );
+			}
+		}
+
 		// GK: First look for ogg, mp3 and flac
 		for( int j = 0; j < numSupportedExternalFormats; j++ )
 		{
 			sampleName.SetFileExtension( supportedExternalFormats[j] );
+			if( modPcmOverride && !SampleFileIsFromMod( sampleName ) )
+			{
+				continue;
+			}
 			loaded = LoadAll( sampleName );
 			if( loaded )
 			{
