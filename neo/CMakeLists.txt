@@ -743,6 +743,14 @@ set(src_compilers
 
 list(APPEND src_core ${src_compilers})
 
+##################### Tools Common ###########################
+
+file(GLOB src_common tools/common/*.cpp tools/common/*.h)
+if(NOT TOOLS)
+	list(FILTER src_common EXCLUDE REGEX ".*/(ConsoleWidget|ImageUtils|SyntaxKeywords)\\.(cpp|h)$")
+endif()
+source_group("Tools\\Common" FILES ${src_common})
+
 ##################### Tools ImGUI ###########################
 
 file(GLOB src_imgui_editor tools/imgui/*.cpp tools/imgui/*.h)
@@ -789,9 +797,6 @@ source_group("Tools" FILES ${src_tools_base})
 file(GLOB src_comafx tools/comafx/*.cpp tools/comafx/*.h)
 source_group("Tools\\ComAfxs" FILES ${src_comafx})
 
-file(GLOB src_common tools/common/*.cpp tools/common/*.h)
-source_group("Tools\\Common" FILES ${src_common})
-
 file(GLOB src_proptree tools/common/PropTree/*.cpp tools/common/PropTree/*.h)
 source_group("Tools\\Common\\PropTree" FILES ${src_proptree})
 
@@ -820,6 +825,8 @@ set(src_tools
 
 if(TOOLS)
 	list(APPEND src_core ${src_tools})
+else()
+	list(APPEND src_core ${src_common})
 endif()
 
 include_directories(
@@ -1029,6 +1036,8 @@ endif()
 if(NOT BUILD_RENDERER_OPENGL)
 	message(FATAL_ERROR "Enable at least one of BUILD_RENDERER_OPENGL")
 endif()
+
+##################### Engine ###########################
 
 target_link_libraries(${CMAKE_PROJECT_NAME} idLib $<$<NOT:$<BOOL:${BUILD_GAME_DLL}>>:game> external ${sys_libs} ${sys_thirdparty})
 if(NOT ${BUILD_GAME_DLL})
