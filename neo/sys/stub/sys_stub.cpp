@@ -28,12 +28,14 @@ In addition, the Doom 3 BFG Edition Source Code is also subject to certain addit
 #include "../sys/sys_local.h"
 #pragma hdrstop
 
+#include <chrono>
 #include <cstdlib>		// styler.hpp uses std::getenv without including it
 #include <memory>		// styler.hpp uses std::make_unique without including it
 
 #ifdef _WIN32
-	#include <io.h>
-	#include <direct.h>
+	#include <windows.h>
+#else
+	#include <dlfcn.h>
 #endif
 
 #include "styler.hpp"
@@ -405,7 +407,11 @@ idCommon* 			common = &commonLocal;
 
 unsigned int Sys_Milliseconds()
 {
-	return GetTickCount();
+	return static_cast<unsigned int>(
+		std::chrono::duration_cast<std::chrono::milliseconds>(
+			std::chrono::steady_clock::now().time_since_epoch()
+		).count()
+	);
 }
 int Sys_NumLangs()
 {
@@ -447,20 +453,20 @@ unsigned int	idSysLocal::GetMilliseconds()
 }
 uint64			idSysLocal::GetMicroseconds()
 {
-	return 0;
+	return static_cast<uint64>(
+		std::chrono::duration_cast<std::chrono::microseconds>(
+			std::chrono::steady_clock::now().time_since_epoch()
+		).count()
+	);
 }
 
 double			idSysLocal::GetClockTicks( void )
 {
-	LARGE_INTEGER i;
-	QueryPerformanceCounter( &i );
-	return ( double )i.QuadPart;
+	return static_cast<double>( std::chrono::steady_clock::now().time_since_epoch().count() );
 }
 double			idSysLocal::ClockTicksPerSecond( void )
 {
-	LARGE_INTEGER i;
-	QueryPerformanceFrequency( &i );
-	return ( double )i.QuadPart;
+	return static_cast<double>( std::chrono::steady_clock::period::den ) / static_cast<double>( std::chrono::steady_clock::period::num );
 }
 void		idSysLocal::GetCPUCount( int& numLogicalCPUCores, int& numPhysicalCPUCores, int& numCPUPackages )
 {
@@ -482,19 +488,45 @@ void			idSysLocal::FPU_SetDAZ( bool enable ) {}
 
 uintptr_t		idSysLocal::DLL_Load( const char* dllName )
 {
-	return ( uintptr_t )LoadLibraryA( dllName );
+#ifdef _WIN32
+	return reinterpret_cast<uintptr_t>( LoadLibraryA( dllName ) );
+#else
+	return reinterpret_cast<uintptr_t>( dlopen( dllName, RTLD_NOW | RTLD_LOCAL ) );
+#endif
 }
 void* 			idSysLocal::DLL_GetProcAddress( uintptr_t dllHandle, const char* procName )
 {
-	return ( void* )GetProcAddress( ( HMODULE )dllHandle, procName );
+	if( dllHandle == 0 )
+	{
+		return NULL;
+	}
+#ifdef _WIN32
+	return reinterpret_cast<void*>( GetProcAddress( reinterpret_cast<HMODULE>( dllHandle ), procName ) );
+#else
+	return dlsym( reinterpret_cast<void*>( dllHandle ), procName );
+#endif
 }
 void			idSysLocal::DLL_Unload( uintptr_t dllHandle )
 {
-	FreeLibrary( ( HMODULE )dllHandle );
+	if( dllHandle == 0 )
+	{
+		return;
+	}
+#ifdef _WIN32
+	FreeLibrary( reinterpret_cast<HMODULE>( dllHandle ) );
+#else
+	dlclose( reinterpret_cast<void*>( dllHandle ) );
+#endif
 }
 void			idSysLocal::DLL_GetFileName( const char* baseName, char* dllName, int maxLength )
 {
-	idStr::snPrintf( dllName, maxLength, "%s", baseName );
+#if defined( _WIN32 )
+	idStr::snPrintf( dllName, maxLength, "%s" CPUSTRING ".dll", baseName );
+#elif defined( __APPLE__ )
+	idStr::snPrintf( dllName, maxLength, "%s" CPUSTRING ".dylib", baseName );
+#else
+	idStr::snPrintf( dllName, maxLength, "%s" CPUSTRING ".so", baseName );
+#endif
 }
 
 int				idSysLocal::PollKeyboardInputEvents()
