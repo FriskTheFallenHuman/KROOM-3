@@ -31,12 +31,27 @@ If you have questions concerning this license or the applicable additional terms
 
 /*
 ============
+idCmdArgs::idCmdArgs
+============
+*/
+idCmdArgs::idCmdArgs( const idCmdArgs& args )
+{
+	*this = args;
+}
+
+/*
+============
 idCmdArgs::operator=
 ============
 */
 void idCmdArgs::operator=( const idCmdArgs& args )
 {
 	int i;
+
+	if( this == &args )
+	{
+		return;
+	}
 
 	argc = args.argc;
 	memcpy( tokenized, args.tokenized, MAX_COMMAND_STRING );

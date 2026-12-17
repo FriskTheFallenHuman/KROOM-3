@@ -44,6 +44,7 @@ public:
 	{
 		argc = 0;
 	}
+	idCmdArgs( const idCmdArgs& args );
 	idCmdArgs( const char* text, bool keepAsStrings )
 	{
 		TokenizeString( text, keepAsStrings );
